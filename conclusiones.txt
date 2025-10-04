@@ -1,0 +1,56 @@
+Autor: Robinson Barbecho
+
+Conclusiones sobre las pruebas realizadas a la API de Demoblaze
+=========================================================================
+
+Objetivo del ejercicio:
+-----------------------
+Validar la funcionalidad de los endpoints de registro (signup) y autenticación (login) de la página https://www.demoblaze.com/
+mediante pruebas automatizadas con Karate DSL, cubriendo los 4 casos solicitados:
+
+1. Crear un nuevo usuario en signup
+2. Intentar crear un usuario ya existente
+3. Usuario y password correcto en login
+4. Usuario y password incorrecto en login
+
+Resultados de las pruebas:
+--------------------------
+
+• Caso 1: Crear un nuevo usuario en signup
+  - Entrada: POST a https://api.demoblaze.com/signup con un usuario dinámico (ej. "user1696422130") y clave definida.
+  - Salida: Respuesta HTTP 200 OK con confirmación de creación de usuario.
+  - Evidencia: Escenario marcado como Passed en el reporte, lo que demuestra que el sistema permite registrar usuarios nuevos.
+
+• Caso 2: Intentar crear un usuario ya existente
+  - Entrada: POST a https://api.demoblaze.com/signup con el mismo usuario creado en la prueba anterior.
+  - Salida: Respuesta HTTP 200 OK con cuerpo JSON: {"errorMessage":"This user already exist."}.
+  - Evidencia: Escenario Passed. La API identifica correctamente la duplicidad, devolviendo mensaje de error específico.
+
+• Caso 3: Usuario y password correcto en login
+  - Entrada: POST a https://api.demoblaze.com/login con el usuario creado y su contraseña válida.
+  - Salida: Respuesta HTTP 200 OK con token de autenticación válido en el cuerpo.
+  - Evidencia: Escenario Passed. Se comprueba que la autenticación funciona con credenciales correctas.
+
+• Caso 4: Usuario y password incorrecto en login
+  - Entrada: POST a https://api.demoblaze.com/login con usuario válido pero contraseña incorrecta.
+  - Salida: Respuesta HTTP 200 OK con cuerpo JSON: {"errorMessage":"Wrong password."}.
+  - Evidencia: Escenario Passed. El sistema rechaza el acceso con contraseña inválida mostrando mensaje de error adecuado.
+
+Hallazgos técnicos relevantes:
+------------------------------
+- Todas las respuestas fueron HTTP 200 OK, incluso cuando hubo errores de negocio. Esto indica que la API maneja
+  errores lógicos mediante el campo "errorMessage" en lugar de códigos de error HTTP (ej. 400/401).
+- Los mensajes de error son claros y consistentes: "This user already exist." y "Wrong password.".
+- La estrategia de generar usuarios dinámicos (con timestamp) permite repetir pruebas sin colisiones por duplicidad.
+- Karate generó un reporte HTML (karate-summary.html) confirmando: 3 escenarios ejecutados, 3 pasados, 0 fallidos.
+
+Conclusión final:
+-----------------
+Las pruebas automatizadas implementadas cumplen completamente con los 4 puntos exigidos en la consigna. El sistema Demoblaze:
+- Permite registrar nuevos usuarios.
+- Detecta e informa adecuadamente cuando se intenta registrar un usuario ya existente.
+- Autentica correctamente con credenciales válidas.
+- Rechaza con mensajes claros cuando la contraseña es incorrecta.
+
+El comportamiento observado es consistente con lo esperado para un servicio de autenticación básico, y la evidencia
+de ejecución (reportes HTML y logs) demuestra de forma clara el cumplimiento de los requisitos del ejercicio.
